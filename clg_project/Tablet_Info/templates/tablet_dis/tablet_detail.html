@@ -1,0 +1,121 @@
+{% extends 'tablet_dis/base.html' %}
+{% load i18n %}
+
+{% block title %}
+  {% if tablet %}
+    {{ tablet.name_en }}
+  {% else %}
+    {{ name }}
+  {% endif %}
+{% endblock title %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+  <div class="col-md-10 col-lg-8">
+
+    {% if not_found %}
+      <div class="alert alert-danger text-center shadow-lg">
+        <h2>⚠️ {% trans "Tablet not found" %}</h2>
+        <p>{% trans "No details available for" %} <strong>{{ name }}</strong>.</p>
+        {% if error %}
+          <p class="text-muted">Error: {{ error }}</p>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="card mb-4">
+        <div class="card-header text-white">
+          <h2 class="mb-0 text-center">💊 {{ tablet.get_display_name }}</h2>
+        </div>
+        <div class="card-body p-4">
+
+          <div class="row">
+            <div class="col-md-6 mb-4">
+              <div class="border rounded p-3 h-100" style="background-color: #f8f9fa;">
+                <h5 class="text-success mb-3">✅ {% trans "Benefits" %}</h5>
+                <p class="mb-0">{{ tablet.advantages_en }}</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+              <div class="border rounded p-3 h-100" style="background-color: #fff3cd;">
+                <h5 class="text-warning mb-3">⚠️ {% trans "Side Effects" %}</h5>
+                <p class="mb-0">{{ tablet.disadvantages_en }}</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+              <div class="border rounded p-3 h-100" style="background-color: #e7f3ff;">
+                <h5 class="text-primary mb-3">💊 {% trans "Dosage & Timing" %}</h5>
+                <p class="mb-0">{{ tablet.dosage_timing_en }}</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+              <div class="border rounded p-3 h-100" style="background-color: #f0f8ff;">
+                <h5 class="text-info mb-3">👥 {% trans "Age Group" %}</h5>
+                <p class="mb-0">{{ tablet.age_group_en }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tamil information if available -->
+          {% if tablet.advantages_ta or tablet.disadvantages_ta or tablet.dosage_timing_ta or tablet.age_group_ta %}
+          <hr class="my-4">
+          <h4 class="text-center mb-4">தமிழ் தகவல்கள் (Tamil Information)</h4>
+          
+          <div class="row">
+            {% if tablet.advantages_ta %}
+            <div class="col-md-6 mb-4">
+              <div class="border rounded p-3 h-100" style="background-color: #f8f9fa;">
+                <h5 class="text-success mb-3">✅ நன்மைகள்</h5>
+                <p class="mb-0">{{ tablet.advantages_ta }}</p>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if tablet.disadvantages_ta %}
+            <div class="col-md-6 mb-4">
+              <div class="border rounded p-3 h-100" style="background-color: #fff3cd;">
+                <h5 class="text-warning mb-3">⚠️ பக்க விளைவுகள்</h5>
+                <p class="mb-0">{{ tablet.disadvantages_ta }}</p>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if tablet.dosage_timing_ta %}
+            <div class="col-md-6 mb-4">
+              <div class="border rounded p-3 h-100" style="background-color: #e7f3ff;">
+                <h5 class="text-primary mb-3">💊 அளவு மற்றும் நேரம்</h5>
+                <p class="mb-0">{{ tablet.dosage_timing_ta }}</p>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if tablet.age_group_ta %}
+            <div class="col-md-6 mb-4">
+              <div class="border rounded p-3 h-100" style="background-color: #f0f8ff;">
+                <h5 class="text-info mb-3">👥 வயது குழு</h5>
+                <p class="mb-0">{{ tablet.age_group_ta }}</p>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="text-center mt-4">
+      <a href="{% url 'home' %}" class="btn btn-primary btn-lg">⬅️ {% trans "Back to Search" %}</a>
+    </div>
+
+    <div class="text-center mt-4">
+      <p class="text-white-50 small">
+        ⚠️ {% trans "This information is for educational purposes only. Always consult a healthcare professional." %}
+      </p>
+    </div>
+
+  </div>
+</div>
+{% endblock content %}
