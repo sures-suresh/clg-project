@@ -1,0 +1,17 @@
+.medicine-card {
+    margin: 0 auto;
+    margin-top: 32px;
+    max-width: 100%;
+    min-height: 220px;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #e3e3e3;
+    padding: 24px 18px;
+}
+@media (max-width:767px) {
+    .medicine-card .row > div {
+        border-right: none !important;
+        border-bottom: 1px solid #f0f0f0;
+        margin-bottom: 8px;
+    }
+}

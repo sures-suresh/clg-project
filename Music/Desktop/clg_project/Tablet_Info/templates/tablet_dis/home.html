@@ -1,0 +1,109 @@
+{% extends 'tablet_dis/base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Search Tablets" %}{% endblock title %}
+
+{% block content %}
+<div class="text-center mb-5">
+  <h1 class="fw-bold text-primary" style="font-size: 3rem;">💊 {% trans "Medicine Information" %}</h1>
+  <p class="text-muted lead">{% trans "Get clear and simple information about medicines" %}</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card p-4">
+      <h4 class="text-center mb-4">{% trans "Search for a Tablet" %}</h4>
+      <form id="searchForm" onsubmit="redirectToTablet(event)">
+        <div class="autocomplete-container">
+          {{ form.query }}
+          <div id="suggestionsBox" class="suggestions-box" style="display: none;"></div>
+        </div>
+        <button class="btn btn-primary w-100 mt-3" type="submit">
+          🔍 {% trans "Get  Medicine Info" %}
+        </button>
+      </form>
+      <small class="text-muted d-block text-center mt-3">
+        {% trans "Start typing to see suggestions..." %}
+      </small>
+    </div>
+  </div>
+</div>
+
+<div class="text-center mt-4">
+  <p class="text-muted small">
+    ⚠️ {% trans "This information is for educational purposes only. Always consult a healthcare professional." %}
+  </p>
+</div>
+{% endblock content %}
+
+{% block extra_scripts %}
+<script>
+function redirectToTablet(event) {
+  event.preventDefault();
+  const queryInput = document.querySelector('input[name="query"]');
+  const query = queryInput.value.trim();
+  if (query.length > 0) {
+    window.location.href = `/tablet/${encodeURIComponent(query)}/`;
+  }
+}
+
+const input = document.querySelector('input[name="query"]');
+const suggestionsBox = document.getElementById('suggestionsBox');
+let debounceTimer;
+
+input.addEventListener('keyup', (e) => {
+  if (["ArrowDown","ArrowUp","Enter"].includes(e.key)) {
+    handleKeyNavigation(e);
+    return;
+  }
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(fetchSuggestions, 300);
+});
+
+async function fetchSuggestions() {
+  const q = input.value.trim();
+  if (q.length < 2) { suggestionsBox.style.display = 'none'; return; }
+  try {
+    const response = await fetch(`/autocomplete/?q=${encodeURIComponent(q)}`);
+    const suggestions = await response.json();
+    if (suggestions.length > 0) {
+      suggestionsBox.innerHTML = suggestions
+        .map(item => `<div class="suggestion-item" data-value="${item}">${item}</div>`)
+        .join('');
+      suggestionsBox.style.display = 'block';
+      suggestionsBox.querySelectorAll('.suggestion-item').forEach(item => {
+        item.addEventListener('click', () => {
+          input.value = item.dataset.value;
+          suggestionsBox.style.display = 'none';
+        });
+      });
+    } else { suggestionsBox.style.display = 'none'; }
+  } catch (error) {
+    console.error('Error fetching suggestions:', error);
+    suggestionsBox.style.display = 'none';
+  }
+}
+
+function handleKeyNavigation(e) {
+  const items = suggestionsBox.querySelectorAll('.suggestion-item');
+  if (!items.length) return;
+  let current = suggestionsBox.querySelector('.suggestion-item.active');
+  let index = current ? Array.from(items).indexOf(current) : -1;
+  if (e.key === 'ArrowDown') index = (index + 1) % items.length;
+  else if (e.key === 'ArrowUp') index = index <= 0 ? items.length - 1 : index - 1;
+  else if (e.key === 'Enter' && current) {
+    e.preventDefault();
+    input.value = current.dataset.value;
+    suggestionsBox.style.display = 'none';
+  }
+  items.forEach(item => item.classList.remove('active'));
+  if (items[index]) items[index].classList.add('active');
+}
+
+document.addEventListener('click', (e) => {
+  if (!input.contains(e.target) && !suggestionsBox.contains(e.target)) {
+    suggestionsBox.style.display = 'none';
+  }
+});
+</script>
+{% endblock extra_scripts %}

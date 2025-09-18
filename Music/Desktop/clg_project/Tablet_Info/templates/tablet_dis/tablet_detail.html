@@ -1,0 +1,123 @@
+{% extends 'tablet_dis/base.html' %}
+{% load i18n %}
+
+{% block title %}
+  {% if tablet %}
+    {{ tablet.name_en }}
+  {% else %}
+    {{ name }}
+  {% endif %}
+{% endblock title %}
+
+{% block content %}
+<div class="container my-5">
+
+  <!-- Tablet Overview Card with Overlay -->
+  <div class="card shadow-lg border-0 rounded-4 mb-4">
+    <div class="card-body text-center p-5 position-relative" 
+         style="background: linear-gradient(135deg,#667eea,#764ba2); border-radius: 1rem;">
+      
+      <!-- Dark overlay -->
+      <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark opacity-25 rounded-4"></div>
+      
+      <!-- Foreground Content -->
+      <div class="position-relative text-white">
+        <h1 class="fw-bold mb-3">💊 {{ tablet.get_display_name }}</h1>
+        <p class="lead">{{ tablet.advantages_en.splitlines|first }}</p>
+        <span class="badge bg-success me-2">✔️ {% trans "Safe if used correctly" %}</span>
+        <span class="badge bg-danger">⚠️ {% trans "Consult doctor if unsure" %}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Sections -->
+  <div class="row g-4">
+    
+    <!-- Benefits -->
+    <div class="col-md-6">
+      <div class="p-4 border rounded-4 bg-light shadow-sm h-100">
+        <h5 class="text-success mb-3">✅ {% trans "Benefits" %}</h5>
+        <ul class="list-unstyled">
+          {% for line in tablet.advantages_en.splitlines %}
+            {% if line.strip %}<li>✔️ {{ line }}</li>{% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Side Effects -->
+    <div class="col-md-6">
+      <div class="p-4 border rounded-4 bg-warning-subtle shadow-sm h-100">
+        <h5 class="text-danger mb-3">⚠️ {% trans "Side Effects" %}</h5>
+        <ul class="list-unstyled">
+          {% for line in tablet.disadvantages_en.splitlines %}
+            {% if line.strip %}<li>⚠️ {{ line }}</li>{% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Dosage & Timing -->
+    <div class="col-md-12">
+      <div class="p-4 border rounded-4 bg-info-subtle shadow-sm">
+        <h5 class="text-primary mb-3">💊 {% trans "Dosage & Timing" %}</h5>
+        <pre class="mb-0 bg-white p-3 rounded">{{ tablet.dosage_timing_en }}</pre>
+      </div>
+    </div>
+
+    <!-- Age Group -->
+    <div class="col-md-6">
+      <div class="p-4 border rounded-4 bg-secondary-subtle shadow-sm h-100">
+        <h5 class="text-info mb-3">👥 {% trans "Age Group" %}</h5>
+        <p>{{ tablet.age_group_en }}</p>
+      </div>
+    </div>
+
+    <!-- Storage Instructions -->
+    <div class="col-md-6">
+      <div class="p-4 border rounded-4 bg-light shadow-sm h-100">
+        <h5 class="text-secondary mb-3">📦 {% trans "Storage Instructions" %}</h5>
+        <p>{{ tablet.storage_en }}</p>
+      </div>
+    </div>
+
+    <!-- Drug Interactions -->
+    <div class="col-md-12">
+      <div class="accordion" id="drugAccordion">
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" 
+                    data-bs-toggle="collapse" data-bs-target="#collapseDrug">
+              💊⚠️ {% trans "Drug Interactions" %}
+            </button>
+          </h2>
+          <div id="collapseDrug" class="accordion-collapse collapse">
+            <div class="accordion-body">
+              <ul class="list-unstyled">
+                {% for line in tablet.interactions_en.splitlines %}
+                  {% if line.strip %}<li>🔗 {{ line }}</li>{% endif %}
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Doctor Note -->
+  <div class="alert alert-info text-center mt-5 shadow-sm rounded-4">
+    🩺 {% trans "This information is educational. Please consult a doctor before using this medicine." %}
+  </div>
+
+  <!-- Back & Share -->
+  <div class="text-center mt-4">
+    <a href="{% url 'home' %}" class="btn btn-primary btn-lg">⬅️ {% trans "Back to Search" %}</a>
+    <button class="btn btn-outline-secondary btn-lg" 
+            onclick="navigator.clipboard.writeText(window.location.href)">
+      🔗 {% trans "Share" %}
+    </button>
+  </div>
+</div>
+{% endblock content %}
