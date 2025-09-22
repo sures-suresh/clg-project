@@ -1,83 +1,175 @@
 {% extends 'tablet_dis/base.html' %}
 {% load i18n %}
 
-{% block title %}
-  {% if tablet %}
-    {{ tablet.name_en }}
-  {% else %}
-    {{ name }}
-  {% endif %}
-{% endblock title %}
+{% block title %}{{ display_name }}{% endblock title %}
 
 {% block content %}
 <div class="container my-5">
 
-  <!-- Tablet Overview Card with Overlay -->
+  <!-- Tablet Overview -->
   <div class="card shadow-lg border-0 rounded-4 mb-4">
-    <div class="card-body text-center p-5 position-relative" 
+    <div class="card-body text-center p-5 position-relative"
          style="background: linear-gradient(135deg,#667eea,#764ba2); border-radius: 1rem;">
-      
-      <!-- Dark overlay -->
       <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark opacity-25 rounded-4"></div>
-      
-      <!-- Foreground Content -->
       <div class="position-relative text-white">
-        <h1 class="fw-bold mb-3">💊 {{ tablet.get_display_name }}</h1>
-        <p class="lead">{{ tablet.advantages_en.splitlines|first }}</p>
-        <span class="badge bg-success me-2">✔️ {% trans "Safe if used correctly" %}</span>
-        <span class="badge bg-danger">⚠️ {% trans "Consult doctor if unsure" %}</span>
+        <h1 class="fw-bold mb-3">💊 {{ display_name }}</h1>
+
+        {% get_current_language as LANGUAGE_CODE %}
+        {% if LANGUAGE_CODE == "ta" %}
+          <p class="lead">
+            {% if tablet.advantages_ta %}
+              {{ tablet.advantages_ta }}
+            {% else %}
+              {{ texts.not_available }}
+            {% endif %}
+          </p>
+          <span class="badge bg-success me-2">✔️ சரியாக பயன்படுத்தினால் பாதுகாப்பானது</span>
+          <span class="badge bg-danger">⚠️ சந்தேகம் இருந்தால் மருத்துவரை அணுகவும்</span>
+        {% else %}
+          <p class="lead">
+            {% if tablet.advantages_en %}
+              {{ tablet.advantages_en }}
+            {% else %}
+              {{ texts.not_available }}
+            {% endif %}
+          </p>
+          <span class="badge bg-success me-2">✔️ Safe if used correctly</span>
+          <span class="badge bg-danger">⚠️ Consult doctor if unsure</span>
+        {% endif %}
       </div>
     </div>
   </div>
 
   <!-- Info Sections -->
   <div class="row g-4">
-    
     <!-- Benefits -->
-    <div class="col-md-6">
-      <div class="p-4 border rounded-4 bg-light shadow-sm h-100">
-        <h5 class="text-success mb-3">✅ {% trans "Benefits" %}</h5>
-        <ul class="list-unstyled">
-          {% for line in tablet.advantages_en.splitlines %}
-            {% if line.strip %}<li>✔️ {{ line }}</li>{% endif %}
+   <div class="col-md-6">
+  <div class="p-4 border rounded-4 bg-light shadow-sm h-100">
+    <h5 class="text-success mb-3">{{ texts.label_benefits }}</h5>
+    <ul class="list-unstyled">
+      {% get_current_language as LANGUAGE_CODE %}
+      {% if LANGUAGE_CODE == "ta" %}
+        {% if tablet.advantages_ta %}
+          {% for line in tablet.advantages_ta.splitlines %}
+            {% if line.strip %}
+              <li>✔️ {{ line }}</li>
+            {% endif %}
           {% endfor %}
-        </ul>
-      </div>
-    </div>
+        {% else %}
+          <li>✔️ {{ texts.not_available }}</li>
+        {% endif %}
+      {% else %}
+        {% if tablet.advantages_en %}
+          {% for line in tablet.advantages_en.splitlines %}
+            {% if line.strip %}
+              <li>✔️ {{ line }}</li>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <li>✔️ {{ texts.not_available }}</li>
+        {% endif %}
+      {% endif %}
+    </ul>
+  </div>
+</div>
+
 
     <!-- Side Effects -->
     <div class="col-md-6">
-      <div class="p-4 border rounded-4 bg-warning-subtle shadow-sm h-100">
-        <h5 class="text-danger mb-3">⚠️ {% trans "Side Effects" %}</h5>
-        <ul class="list-unstyled">
-          {% for line in tablet.disadvantages_en.splitlines %}
-            {% if line.strip %}<li>⚠️ {{ line }}</li>{% endif %}
+  <div class="p-4 border rounded-4 bg-warning-subtle shadow-sm h-100">
+    <h5 class="text-danger mb-3">{{ texts.label_side_effects }}</h5>
+    <ul class="list-unstyled">
+      {% get_current_language as LANGUAGE_CODE %}
+      {% if LANGUAGE_CODE == "ta" %}
+        {% if tablet.disadvantages_ta %}
+          {% for line in tablet.disadvantages_ta.splitlines %}
+            {% if line.strip %}
+              <li>⚠️ {{ line }}</li>
+            {% endif %}
           {% endfor %}
-        </ul>
-      </div>
-    </div>
+        {% else %}
+          <li>⚠️ {{ texts.not_available }}</li>
+        {% endif %}
+      {% else %}
+        {% if tablet.disadvantages_en %}
+          {% for line in tablet.disadvantages_en.splitlines %}
+            {% if line.strip %}
+              <li>⚠️ {{ line }}</li>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <li>⚠️ {{ texts.not_available }}</li>
+        {% endif %}
+      {% endif %}
+    </ul>
+  </div>
+</div>
+
 
     <!-- Dosage & Timing -->
     <div class="col-md-12">
       <div class="p-4 border rounded-4 bg-info-subtle shadow-sm">
-        <h5 class="text-primary mb-3">💊 {% trans "Dosage & Timing" %}</h5>
-        <pre class="mb-0 bg-white p-3 rounded">{{ tablet.dosage_timing_en }}</pre>
+        <h5 class="text-primary mb-3">{{ texts.label_dosage }}</h5>
+        {% get_current_language as LANGUAGE_CODE %}
+        {% if LANGUAGE_CODE == "ta" %}
+          {% if tablet.dosage_timing_ta %}
+            {% for line in tablet.dosage_timing_ta.splitlines %}
+              {% if line.strip %}<div>{{ line }}</div>{% endif %}
+            {% endfor %}
+          {% else %}
+            <p>{{ texts.not_available }}</p>
+          {% endif %}
+        {% else %}
+          {% if tablet.dosage_timing_en %}
+            {% for line in tablet.dosage_timing_en.splitlines %}
+              {% if line.strip %}<div>{{ line }}</div>{% endif %}
+            {% endfor %}
+          {% else %}
+            <p>{{ texts.not_available }}</p>
+          {% endif %}
+        {% endif %}
       </div>
     </div>
 
     <!-- Age Group -->
     <div class="col-md-6">
       <div class="p-4 border rounded-4 bg-secondary-subtle shadow-sm h-100">
-        <h5 class="text-info mb-3">👥 {% trans "Age Group" %}</h5>
-        <p>{{ tablet.age_group_en }}</p>
+        <h5 class="text-info mb-3">{{ texts.label_age_group }}</h5>
+        {% get_current_language as LANGUAGE_CODE %}
+        {% if LANGUAGE_CODE == "ta" %}
+          {% if tablet.age_group_ta %}
+            <p>{{ tablet.age_group_ta }}</p>
+          {% else %}
+            <p>{{ texts.not_available }}</p>
+          {% endif %}
+        {% else %}
+          {% if tablet.age_group_en %}
+            <p>{{ tablet.age_group_en }}</p>
+          {% else %}
+            <p>{{ texts.not_available }}</p>
+          {% endif %}
+        {% endif %}
       </div>
     </div>
 
-    <!-- Storage Instructions -->
+    <!-- Storage -->
     <div class="col-md-6">
       <div class="p-4 border rounded-4 bg-light shadow-sm h-100">
-        <h5 class="text-secondary mb-3">📦 {% trans "Storage Instructions" %}</h5>
-        <p>{{ tablet.storage_en }}</p>
+        <h5 class="text-secondary mb-3">{{ texts.label_storage }}</h5>
+        {% get_current_language as LANGUAGE_CODE %}
+        {% if LANGUAGE_CODE == "ta" %}
+          {% if tablet.storage_ta %}
+            <p>{{ tablet.storage_ta }}</p>
+          {% else %}
+            <p>{{ texts.not_available }}</p>
+          {% endif %}
+        {% else %}
+          {% if tablet.storage_en %}
+            <p>{{ tablet.storage_en }}</p>
+          {% else %}
+            <p>{{ texts.not_available }}</p>
+          {% endif %}
+        {% endif %}
       </div>
     </div>
 
@@ -86,17 +178,36 @@
       <div class="accordion" id="drugAccordion">
         <div class="accordion-item">
           <h2 class="accordion-header">
-            <button class="accordion-button collapsed" type="button" 
+            <button class="accordion-button collapsed" type="button"
                     data-bs-toggle="collapse" data-bs-target="#collapseDrug">
-              💊⚠️ {% trans "Drug Interactions" %}
+              {{ texts.label_interactions }}
             </button>
           </h2>
           <div id="collapseDrug" class="accordion-collapse collapse">
             <div class="accordion-body">
               <ul class="list-unstyled">
-                {% for line in tablet.interactions_en.splitlines %}
-                  {% if line.strip %}<li>🔗 {{ line }}</li>{% endif %}
-                {% endfor %}
+                {% get_current_language as LANGUAGE_CODE %}
+                {% if LANGUAGE_CODE == "ta" %}
+                  {% if tablet.interactions_ta %}
+                    {% for line in tablet.interactions_ta.splitlines %}
+                      {% if line.strip %}
+                        <li>🔗 {{ line }}</li>
+                      {% endif %}
+                    {% endfor %}
+                  {% else %}
+                    <li>🔗 {{ texts.not_available }}</li>
+                  {% endif %}
+                {% else %}
+                  {% if tablet.interactions_en %}
+                    {% for line in tablet.interactions_en.splitlines %}
+                      {% if line.strip %}
+                        <li>🔗 {{ line }}</li>
+                      {% endif %}
+                    {% endfor %}
+                  {% else %}
+                    <li>🔗 {{ texts.not_available }}</li>
+                  {% endif %}
+                {% endif %}
               </ul>
             </div>
           </div>
@@ -108,16 +219,17 @@
 
   <!-- Doctor Note -->
   <div class="alert alert-info text-center mt-5 shadow-sm rounded-4">
-    🩺 {% trans "This information is educational. Please consult a doctor before using this medicine." %}
+    {{ texts.disclaimer }}
   </div>
 
   <!-- Back & Share -->
   <div class="text-center mt-4">
     <a href="{% url 'home' %}" class="btn btn-primary btn-lg">⬅️ {% trans "Back to Search" %}</a>
-    <button class="btn btn-outline-secondary btn-lg" 
+    <button class="btn btn-outline-secondary btn-lg"
             onclick="navigator.clipboard.writeText(window.location.href)">
       🔗 {% trans "Share" %}
     </button>
   </div>
+
 </div>
 {% endblock content %}
